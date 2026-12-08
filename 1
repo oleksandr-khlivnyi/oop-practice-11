@@ -1,0 +1,105 @@
+
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+class Mouse {
+public:
+    int dpi;
+};
+
+class Monitor {
+public:
+    int hz;
+};
+
+class Keyboard {
+public:
+    int keys;
+};
+
+class SystemUnit {
+public:
+    int ram;
+};
+
+class Computer {
+public:
+    Mouse mouse;
+    Monitor monitor;
+    Keyboard keyboard;
+    SystemUnit systemUnit;
+
+    void input() {
+        cout << "Mouse DPI: ";
+        cin >> mouse.dpi;
+
+        cout << "Monitor Hz: ";
+        cin >> monitor.hz;
+
+        cout << "Keyboard keys: ";
+        cin >> keyboard.keys;
+
+        cout << "RAM (GB): ";
+        cin >> systemUnit.ram;
+    }
+
+    void output() {
+        cout << "Mouse DPI: " << mouse.dpi << endl;
+        cout << "Monitor Hz: " << monitor.hz << endl;
+        cout << "Keyboard keys: " << keyboard.keys << endl;
+        cout << "RAM (GB): " << systemUnit.ram << endl;
+    }
+
+    double difference(Computer target) {
+        return abs(mouse.dpi - target.mouse.dpi) / double(target.mouse.dpi)
+             + abs(monitor.hz - target.monitor.hz) / double(target.monitor.hz)
+             + abs(keyboard.keys - target.keyboard.keys) / double(target.keyboard.keys)
+             + abs(systemUnit.ram - target.systemUnit.ram) / double(target.systemUnit.ram);
+    }
+};
+
+int main() {
+    int n;
+
+    cout << "Enter number of computers: ";
+    cin >> n;
+
+    if (n <= 0)
+        return 0;
+
+    Computer* computers = new Computer[n];
+
+    for (int i = 0; i < n; i++) {
+        cout << "\nComputer " << i + 1 << endl;
+        computers[i].input();
+    }
+
+    Computer target;
+
+    cout << "\nEnter desired parameters:" << endl;
+    target.input();
+
+    if (target.mouse.dpi <= 0 || target.monitor.hz <= 0 ||
+        target.keyboard.keys <= 0 || target.systemUnit.ram <= 0) {
+        cout << "Incorrect parameters" << endl;
+        delete[] computers;
+        return 0;
+    }
+
+    int best = 0;
+
+    for (int i = 1; i < n; i++) {
+        if (computers[i].difference(target) <
+            computers[best].difference(target)) {
+            best = i;
+        }
+    }
+
+    cout << "\nBest computer: " << best + 1 << endl;
+    computers[best].output();
+
+    delete[] computers;
+
+    return 0;
+}
